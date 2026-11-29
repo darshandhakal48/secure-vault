@@ -1,0 +1,36 @@
+meta {
+  name: 05 Register Alice
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/v1/auth/register
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  Cookie: {{anonCookie}}
+  X-CSRF-Token: {{anonCsrf}}
+}
+
+body:json {
+  {
+    "email": "{{aliceEmail}}",
+    "password": "{{alicePassword}}"
+  }
+}
+
+tests {
+  test("creates regular user account cleanly without session cookie", function () {
+    expect(res.getStatus()).to.equal(201);
+    const body = res.getBody();
+    expect(body.success).to.equal(true);
+    expect(body.data.role).to.equal("user");
+    const cookies = String(res.getHeader("set-cookie") || "");
+    expect(cookies).to.not.include("sv_session=");
+  });
+}
+

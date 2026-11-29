@@ -1,0 +1,26 @@
+meta {
+  name: 28 Admin Users Search & Zero Hash Check
+  type: http
+  seq: 28
+}
+
+get {
+  url: {{baseUrl}}/api/v1/admin/users?search={{bobEmail}}&status=active&limit=25&offset=0
+  body: none
+  auth: none
+}
+
+headers {
+  Cookie: {{adminCookie}}
+}
+
+tests {
+  test("returns Bob summary cleanly with zero password_hash leakage", function () {
+    expect(res.getStatus()).to.equal(200);
+    const data = res.getBody().data;
+    expect(data.users.length).to.equal(1);
+    expect(data.users[0].email).to.equal(bru.getVar("bobEmail"));
+    expect(data.users[0].password_hash).to.equal(undefined);
+  });
+}
+

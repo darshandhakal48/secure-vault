@@ -1,0 +1,38 @@
+meta {
+  name: 04 Auth CSRF Init
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/v1/auth/csrf
+  body: none
+  auth: none
+}
+
+script:pre-request {
+  const runId = bru.getEnvVar("runId") || "manual";
+  bru.setVar("aliceEmail", `bruno_${runId}_alice@example.com`);
+  bru.setVar("bobEmail", `bruno_${runId}_bob@example.com`);
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body?.data?.csrfToken) {
+    bru.setVar("anonCsrf", body.data.csrfToken);
+  }
+  const raw = res.getHeader("set-cookie");
+  const list = Array.isArray(raw) ? raw : (raw ? [raw] : []);
+  const pairs = list.map((s) => String(s).split(";")[0].trim()).filter(Boolean);
+  bru.setVar("anonCookie", pairs.join("; "));
+}
+
+tests {
+  test("issues sv_csrf cookie and JSON csrfToken", function () {
+    expect(res.getStatus()).to.equal(200);
+    const body = res.getBody();
+    expect(body.success).to.equal(true);
+    expect(body.data.csrfToken).to.be.a("string").and.not.empty;
+  });
+}
+

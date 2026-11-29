@@ -1,0 +1,36 @@
+meta {
+  name: 08 Negative CSRF Token Invalid (SEC-08)
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/v1/vault
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  Cookie: {{aliceCookie}}
+  X-CSRF-Token: invalid-csrf-token-value
+}
+
+body:json {
+  {
+    "kdf_algorithm": "argon2id",
+    "kdf_params": { "memory_kib": 65536, "iterations": 3, "parallelism": 1 },
+    "kdf_salt": "AQIDBAUGBwgJCgsMDQ4PEA==",
+    "encryption_algorithm": "AES-256-GCM",
+    "encrypted_sentinel": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=",
+    "verification_nonce": "AQIDBAUGBwgJCgsM"
+  }
+}
+
+tests {
+  test("rejects mismatched X-CSRF-Token with 403 CSRF_INVALID", function () {
+    expect(res.getStatus()).to.equal(403);
+    expect(res.getBody().error.code).to.equal("CSRF_INVALID");
+  });
+}
+

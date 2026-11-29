@@ -1,0 +1,22 @@
+meta {
+  name: 02 API Health Readiness
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/health
+  body: none
+  auth: none
+}
+
+tests {
+  test("returns 200 ok with database readiness verified", function () {
+    expect(res.getStatus()).to.equal(200);
+    const body = res.getBody();
+    expect(body.success).to.equal(true);
+    expect(body.data.status).to.equal("ok");
+    expect(body.data.database).to.equal("ok");
+  });
+}
+

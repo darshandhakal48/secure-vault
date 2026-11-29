@@ -1,0 +1,33 @@
+meta {
+  name: 13 Vault Item Update Alice
+  type: http
+  seq: 13
+}
+
+put {
+  url: {{baseUrl}}/api/v1/vault/items/{{aliceItemId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  Cookie: {{aliceCookie}}
+  X-CSRF-Token: {{aliceCsrf}}
+}
+
+body:json {
+  {
+    "ciphertext": "JSYnKCkqKywtLi8wMTIzNDU2Nzg5Ojs8PT4/QEFCQ0RFRkdI",
+    "nonce": "GRobHB0eHyAhIiMk",
+    "schema_version": 1
+  }
+}
+
+tests {
+  test("updates encrypted payload cleanly with fresh nonce", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().data.id).to.equal(bru.getVar("aliceItemId"));
+  });
+}
+

@@ -1,0 +1,29 @@
+meta {
+  name: 20 Auth CSRF Init for Bob
+  type: http
+  seq: 20
+}
+
+get {
+  url: {{baseUrl}}/api/v1/auth/csrf
+  body: none
+  auth: none
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body?.data?.csrfToken) {
+    bru.setVar("bobCsrf", body.data.csrfToken);
+  }
+  const raw = res.getHeader("set-cookie");
+  const list = Array.isArray(raw) ? raw : (raw ? [raw] : []);
+  const pairs = list.map((s) => String(s).split(";")[0].trim()).filter(Boolean);
+  bru.setVar("bobCookie", pairs.join("; "));
+}
+
+tests {
+  test("acquires pre-auth CSRF token for Bob", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}
+

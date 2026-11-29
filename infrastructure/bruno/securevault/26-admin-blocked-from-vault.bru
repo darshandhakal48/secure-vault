@@ -1,0 +1,23 @@
+meta {
+  name: 26 Negative Admin Blocked From Vault (ADR-0002)
+  type: http
+  seq: 26
+}
+
+get {
+  url: {{baseUrl}}/api/v1/vault
+  body: none
+  auth: none
+}
+
+headers {
+  Cookie: {{adminCookie}}
+}
+
+tests {
+  test("strictly bars Administrator from personal Vault endpoints", function () {
+    expect(res.getStatus()).to.equal(403);
+    expect(res.getBody().error.code).to.equal("FORBIDDEN");
+  });
+}
+

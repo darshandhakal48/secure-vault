@@ -1,0 +1,25 @@
+meta {
+  name: 18 Activity History List Alice
+  type: http
+  seq: 18
+}
+
+get {
+  url: {{baseUrl}}/api/v1/activity?limit=25
+  body: none
+  auth: none
+}
+
+headers {
+  Cookie: {{aliceCookie}}
+}
+
+tests {
+  test("returns both server_verified and client_reported user events", function () {
+    expect(res.getStatus()).to.equal(200);
+    const events = res.getBody().data.events;
+    expect(events.some((e) => e.event_source === "server_verified")).to.equal(true);
+    expect(events.some((e) => e.event_source === "client_reported")).to.equal(true);
+  });
+}
+

@@ -1,0 +1,20 @@
+CYB225 ASSESSMENT REPORT — WORD COUNT VERIFICATION
+
+Executive Summary: 250 / 250
+Threat Model Analysis: 750 / 750
+Security Development Pipeline: 750 / 750
+Static Code Analysis Results: 750 / 750
+Reflection & Learning Outcomes: 500 / 500
+
+TOTAL REPORT BODY: 3000 / 3000
+
+Reference list: Excluded
+Title page: Excluded
+Table of contents: Excluded
+Figure captions: Excluded
+Appendices: Excluded
+
+Counting method: Whitespace-delimited token count (re.findall(r"\S+", section_body)) verified identically on both editable source (python-docx generator) and extracted PDF text via pypdf (excluding running page footers and headings).
+Source document: docs/assessment/report/CYB225_Assessment4_GroupNumber.docx
+Final PDF: docs/assessment/report/CYB225_Assessment4_GroupNumber.pdf (12 A4 pages)
+PDF verification: PASS

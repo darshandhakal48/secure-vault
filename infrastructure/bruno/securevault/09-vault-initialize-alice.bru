@@ -1,0 +1,39 @@
+meta {
+  name: 09 Vault Initialize Alice
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/api/v1/vault
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  Cookie: {{aliceCookie}}
+  X-CSRF-Token: {{aliceCsrf}}
+}
+
+body:json {
+  {
+    "kdf_algorithm": "argon2id",
+    "kdf_params": { "memory_kib": 65536, "iterations": 3, "parallelism": 1 },
+    "kdf_salt": "AQIDBAUGBwgJCgsMDQ4PEA==",
+    "encryption_algorithm": "AES-256-GCM",
+    "encrypted_sentinel": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=",
+    "verification_nonce": "AQIDBAUGBwgJCgsM"
+  }
+}
+
+tests {
+  test("initializes single personal vault cleanly", function () {
+    expect(res.getStatus()).to.equal(201);
+    const data = res.getBody().data;
+    expect(data.kdf_algorithm).to.equal("argon2id");
+    expect(data.encryption_algorithm).to.equal("AES-256-GCM");
+    expect(data.key_version).to.equal(1);
+  });
+}
+

@@ -1,0 +1,55 @@
+meta {
+  name: 25 Login Admin
+  type: http
+  seq: 25
+}
+
+post {
+  url: {{baseUrl}}/api/v1/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  Cookie: {{adminCookie}}
+  X-CSRF-Token: {{adminCsrf}}
+}
+
+body:json {
+  {
+    "email": "{{adminEmail}}",
+    "password": "{{adminPassword}}"
+  }
+}
+
+script:post-response {
+  const userId = res.getBody()?.data?.user?.id;
+  if (userId) {
+    bru.setVar("adminUserId", userId);
+  }
+  const raw = res.getHeader("set-cookie");
+  const list = Array.isArray(raw) ? raw : (raw ? [raw] : []);
+  const pairs = [];
+  for (const entry of list) {
+    const first = String(entry).split(";")[0].trim();
+    const eq = first.indexOf("=");
+    if (eq > 0 && first.slice(eq + 1).length > 0) {
+      pairs.push(first);
+      if (first.startsWith("sv_csrf=")) {
+        bru.setVar("adminCsrf", decodeURIComponent(first.slice(eq + 1)));
+      }
+    }
+  }
+  bru.setVar("adminCookie", pairs.join("; "));
+}
+
+tests {
+  test("authenticates seeded Administrator account", function () {
+    expect(res.getStatus()).to.equal(200);
+    const user = res.getBody().data.user;
+    expect(user.role).to.equal("admin");
+    expect(user.has_vault).to.equal(false);
+  });
+}
+

@@ -1,0 +1,49 @@
+meta {
+  name: 22 Login Bob
+  type: http
+  seq: 22
+}
+
+post {
+  url: {{baseUrl}}/api/v1/auth/login
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  Cookie: {{bobCookie}}
+  X-CSRF-Token: {{bobCsrf}}
+}
+
+body:json {
+  {
+    "email": "{{bobEmail}}",
+    "password": "{{bobPassword}}"
+  }
+}
+
+script:post-response {
+  const raw = res.getHeader("set-cookie");
+  const list = Array.isArray(raw) ? raw : (raw ? [raw] : []);
+  const pairs = [];
+  for (const entry of list) {
+    const first = String(entry).split(";")[0].trim();
+    const eq = first.indexOf("=");
+    if (eq > 0 && first.slice(eq + 1).length > 0) {
+      pairs.push(first);
+      if (first.startsWith("sv_csrf=")) {
+        bru.setVar("bobCsrf", decodeURIComponent(first.slice(eq + 1)));
+      }
+    }
+  }
+  bru.setVar("bobCookie", pairs.join("; "));
+}
+
+tests {
+  test("logs Bob in with separate session", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().data.user.role).to.equal("user");
+  });
+}
+

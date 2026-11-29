@@ -1,0 +1,33 @@
+meta {
+  name: 16 Record Client Activity Event (ADR-0003)
+  type: http
+  seq: 16
+}
+
+post {
+  url: {{baseUrl}}/api/v1/activity/events
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  Cookie: {{aliceCookie}}
+  X-CSRF-Token: {{aliceCsrf}}
+}
+
+body:json {
+  {
+    "event_type": "vault_unlocked"
+  }
+}
+
+tests {
+  test("records allowlisted client_reported event cleanly", function () {
+    expect(res.getStatus()).to.equal(201);
+    const data = res.getBody().data;
+    expect(data.event_type).to.equal("vault_unlocked");
+    expect(data.event_source).to.equal("client_reported");
+  });
+}
+

@@ -1,0 +1,25 @@
+meta {
+  name: 29 Admin Security Events (Server Verified Only)
+  type: http
+  seq: 29
+}
+
+get {
+  url: {{baseUrl}}/api/v1/admin/security-events?limit=50&offset=0
+  body: none
+  auth: none
+}
+
+headers {
+  Cookie: {{adminCookie}}
+}
+
+tests {
+  test("excludes client_reported vault_unlocked events per ADR-0003", function () {
+    expect(res.getStatus()).to.equal(200);
+    const events = res.getBody().data.events;
+    expect(events.some((e) => e.event_type === "vault_unlocked")).to.equal(false);
+    expect(events.some((e) => e.event_type === "vault_reencrypted")).to.equal(true);
+  });
+}
+

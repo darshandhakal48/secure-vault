@@ -1,0 +1,21 @@
+meta {
+  name: 03 Unauthenticated /auth/me Returns 401
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/auth/me
+  body: none
+  auth: none
+}
+
+tests {
+  test("unauthenticated request returns 401 UNAUTHORIZED", function () {
+    expect(res.getStatus()).to.equal(401);
+    const body = res.getBody();
+    expect(body.success).to.equal(false);
+    expect(body.error.code).to.equal("UNAUTHORIZED");
+  });
+}
+

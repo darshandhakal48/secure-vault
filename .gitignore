@@ -1,0 +1,56 @@
+# Environment secrets (keep .env untracked; commit .env.example only)
+.env
+.env.*
+!.env.example
+
+# Rust / Cargo (Cargo.lock IS committed for reproducible builds)
+/backend/target/
+**/*.rs.bk
+/backend/clippy-report.json
+
+# Frontend / Node / pnpm (pnpm-lock.yaml IS committed for reproducible builds)
+/frontend/node_modules/
+/frontend/dist/
+/frontend/.vite/
+*.tsbuildinfo
+
+# Logs & temporary files
+logs/
+*.log
+*.tmp
+*.temp
+/*.zip
+
+# Coverage & static analysis caches
+coverage/
+**/coverage/
+*.lcov
+lcov.info
+.scannerwork/
+
+# Playwright & test artifacts
+playwright-report/
+test-results/
+blob-report/
+
+# Local database volumes / data dumps
+/infrastructure/postgres-data/
+*.db
+*.sqlite
+*.sqlite3
+
+# IDEs & Editors
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo
+*~
+
+# Windows & macOS OS-generated files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+

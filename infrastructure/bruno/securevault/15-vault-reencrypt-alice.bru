@@ -1,0 +1,44 @@
+meta {
+  name: 15 Vault Re-Encrypt Atomic Key Rotation
+  type: http
+  seq: 15
+}
+
+put {
+  url: {{baseUrl}}/api/v1/vault/re-encrypt
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  Cookie: {{aliceCookie}}
+  X-CSRF-Token: {{aliceCsrf}}
+}
+
+body:json {
+  {
+    "expected_key_version": 1,
+    "kdf_algorithm": "argon2id",
+    "kdf_params": { "memory_kib": 65536, "iterations": 3, "parallelism": 1 },
+    "kdf_salt": "ERITFBUWFxgZGhscHR4fIA==",
+    "encrypted_sentinel": "ISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0A=",
+    "verification_nonce": "JSYnKCkqKywtLi8w",
+    "items": [
+      {
+        "id": "{{aliceItemId}}",
+        "ciphertext": "SUpLTE1OT1BRUlNUVVZXWFlaW1xdXl9gYWJjZGVmZ2hpamts",
+        "nonce": "JSYnKCkqKywtLi8w",
+        "schema_version": 1
+      }
+    ]
+  }
+}
+
+tests {
+  test("atomically rotates vault metadata and increments key_version", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().data.key_version).to.equal(2);
+  });
+}
+

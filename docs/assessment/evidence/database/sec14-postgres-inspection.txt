@@ -1,0 +1,21 @@
+=== SEC-14 LIVE POSTGRESQL 16 INSPECTION (securevault_app_db) ===
+Executed against live postgres:16-alpine immediately after Chromium Playwright E2E run:
+
+1. Database Role Least-Privilege Check:
+   rolname=securevault_app | rolsuper=f | rolcreaterole=f | rolcreatedb=f | rolcanlogin=t
+
+2. Schema Verification:
+   - public.sessions: id (uuid), user_id (uuid), token_id (uuid UNIQUE), expires_at, revoked_at, created_at
+     -> Zero JWT string column persisted.
+   - public.vault_items: id (uuid), vault_id (uuid), user_id (uuid), ciphertext (bytea 16..16384),
+     nonce (bytea = 12), schema_version (int >= 1), FK (vault_id, user_id) -> vaults(id, user_id)
+
+3. Users Table Check (8 inspected rows):
+   - hash_prefix='$argon2id$v=', hash_len=97, is_argon2id=t (100% of rows; zero plaintext passwords)
+
+4. Vaults & Vault Items Check (5 inspected vaults / 5 inspected items):
+   - vaults: kdf_algorithm='argon2id', kdf_params={"iterations":3,"memory_kib":65536,"parallelism":1},
+     salt_bytes=16, encryption_algorithm='AES-256-GCM', nonce_bytes=12
+   - vault_items: opaque binary ciphertext (e.g. ct_bytes=125, ct_bytes=261), nonce_bytes=12,
+     no_plaintext_markers=t (zero plaintext JSON/serviceName/password markers)
+

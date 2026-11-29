@@ -1,0 +1,23 @@
+meta {
+  name: 19 Negative Regular User Forbidden on Admin Route (SEC-03)
+  type: http
+  seq: 19
+}
+
+get {
+  url: {{baseUrl}}/api/v1/admin/dashboard
+  body: none
+  auth: none
+}
+
+headers {
+  Cookie: {{aliceCookie}}
+}
+
+tests {
+  test("forbids Regular User from admin routes with 403 FORBIDDEN", function () {
+    expect(res.getStatus()).to.equal(403);
+    expect(res.getBody().error.code).to.equal("FORBIDDEN");
+  });
+}
+

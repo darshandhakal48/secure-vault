@@ -1,0 +1,36 @@
+meta {
+  name: 07 Negative Origin Forbidden (SEC-09)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/v1/vault
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: https://evil.example
+  Cookie: {{aliceCookie}}
+  X-CSRF-Token: {{aliceCsrf}}
+}
+
+body:json {
+  {
+    "kdf_algorithm": "argon2id",
+    "kdf_params": { "memory_kib": 65536, "iterations": 3, "parallelism": 1 },
+    "kdf_salt": "AQIDBAUGBwgJCgsMDQ4PEA==",
+    "encryption_algorithm": "AES-256-GCM",
+    "encrypted_sentinel": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=",
+    "verification_nonce": "AQIDBAUGBwgJCgsM"
+  }
+}
+
+tests {
+  test("rejects mismatched Origin on mutation with 403 ORIGIN_FORBIDDEN", function () {
+    expect(res.getStatus()).to.equal(403);
+    expect(res.getBody().error.code).to.equal("ORIGIN_FORBIDDEN");
+  });
+}
+

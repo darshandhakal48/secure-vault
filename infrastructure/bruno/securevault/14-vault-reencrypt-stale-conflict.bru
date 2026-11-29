@@ -1,0 +1,44 @@
+meta {
+  name: 14 Negative Re-Encrypt Stale Key Version (409)
+  type: http
+  seq: 14
+}
+
+put {
+  url: {{baseUrl}}/api/v1/vault/re-encrypt
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  Cookie: {{aliceCookie}}
+  X-CSRF-Token: {{aliceCsrf}}
+}
+
+body:json {
+  {
+    "expected_key_version": 999,
+    "kdf_algorithm": "argon2id",
+    "kdf_params": { "memory_kib": 65536, "iterations": 3, "parallelism": 1 },
+    "kdf_salt": "ERITFBUWFxgZGhscHR4fIA==",
+    "encrypted_sentinel": "ISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0A=",
+    "verification_nonce": "JSYnKCkqKywtLi8w",
+    "items": [
+      {
+        "id": "{{aliceItemId}}",
+        "ciphertext": "SUpLTE1OT1BRUlNUVVZXWFlaW1xdXl9gYWJjZGVmZ2hpamts",
+        "nonce": "JSYnKCkqKywtLi8w",
+        "schema_version": 1
+      }
+    ]
+  }
+}
+
+tests {
+  test("rejects stale expected_key_version with 409 CONFLICT", function () {
+    expect(res.getStatus()).to.equal(409);
+    expect(res.getBody().error.code).to.equal("CONFLICT");
+  });
+}
+

@@ -1,0 +1,23 @@
+meta {
+  name: 23 Negative Cross-User Vault Item 404 (SEC-02)
+  type: http
+  seq: 23
+}
+
+get {
+  url: {{baseUrl}}/api/v1/vault/items/{{aliceItemId}}
+  body: none
+  auth: none
+}
+
+headers {
+  Cookie: {{bobCookie}}
+}
+
+tests {
+  test("Bob accessing Alice vault item returns non-disclosing 404 NOT_FOUND", function () {
+    expect(res.getStatus()).to.equal(404);
+    expect(res.getBody().error.code).to.equal("NOT_FOUND");
+  });
+}
+

@@ -1,0 +1,31 @@
+meta {
+  name: 30 Negative Admin Self-Status Forbidden
+  type: http
+  seq: 30
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/admin/users/{{adminUserId}}/status
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  Cookie: {{adminCookie}}
+  X-CSRF-Token: {{adminCsrf}}
+}
+
+body:json {
+  {
+    "status": "inactive"
+  }
+}
+
+tests {
+  test("blocks administrator from self-deactivation with 403 FORBIDDEN", function () {
+    expect(res.getStatus()).to.equal(403);
+    expect(res.getBody().error.code).to.equal("FORBIDDEN");
+  });
+}
+

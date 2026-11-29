@@ -1,0 +1,33 @@
+meta {
+  name: 31 Admin Deactivate Bob & Revoke Sessions
+  type: http
+  seq: 31
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/admin/users/{{bobUserId}}/status
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  Cookie: {{adminCookie}}
+  X-CSRF-Token: {{adminCsrf}}
+}
+
+body:json {
+  {
+    "status": "inactive"
+  }
+}
+
+tests {
+  test("deactivates Bob and atomically revokes active sessions", function () {
+    expect(res.getStatus()).to.equal(200);
+    const data = res.getBody().data;
+    expect(data.status).to.equal("inactive");
+    expect(data.revoked_sessions).to.be.at.least(1);
+  });
+}
+

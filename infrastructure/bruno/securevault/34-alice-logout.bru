@@ -1,0 +1,24 @@
+meta {
+  name: 34 Alice Logout
+  type: http
+  seq: 34
+}
+
+post {
+  url: {{baseUrl}}/api/v1/auth/logout
+  body: none
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  Cookie: {{aliceCookie}}
+  X-CSRF-Token: {{aliceCsrf}}
+}
+
+tests {
+  test("revokes Alice session cleanly on logout", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}
+

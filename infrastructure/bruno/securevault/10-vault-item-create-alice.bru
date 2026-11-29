@@ -1,0 +1,43 @@
+meta {
+  name: 10 Vault Item Create Alice
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/api/v1/vault/items
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  Cookie: {{aliceCookie}}
+  X-CSRF-Token: {{aliceCsrf}}
+}
+
+body:json {
+  {
+    "id": "{{$guid}}",
+    "ciphertext": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMk",
+    "nonce": "DQ4PEBESExQVFhcY",
+    "schema_version": 1
+  }
+}
+
+script:post-response {
+  const id = res.getBody()?.data?.id;
+  if (id) {
+    bru.setVar("aliceItemId", id);
+  }
+}
+
+tests {
+  test("creates opaque encrypted vault item with client UUIDv4 (ADR-0001)", function () {
+    expect(res.getStatus()).to.equal(201);
+    const data = res.getBody().data;
+    expect(data.id).to.be.a("string").and.not.empty;
+    expect(data.schema_version).to.equal(1);
+  });
+}
+

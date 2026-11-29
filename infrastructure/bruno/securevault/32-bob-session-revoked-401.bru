@@ -1,0 +1,22 @@
+meta {
+  name: 32 Bob Session Immediately Revoked After Deactivation
+  type: http
+  seq: 32
+}
+
+get {
+  url: {{baseUrl}}/api/v1/auth/me
+  body: none
+  auth: none
+}
+
+headers {
+  Cookie: {{bobCookie}}
+}
+
+tests {
+  test("deactivated user session fails immediately with 401", function () {
+    expect(res.getStatus()).to.equal(401);
+  });
+}
+

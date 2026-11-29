@@ -1,0 +1,26 @@
+meta {
+  name: 27 Admin Dashboard
+  type: http
+  seq: 27
+}
+
+get {
+  url: {{baseUrl}}/api/v1/admin/dashboard
+  body: none
+  auth: none
+}
+
+headers {
+  Cookie: {{adminCookie}}
+}
+
+tests {
+  test("returns aggregate non-sensitive metrics cleanly", function () {
+    expect(res.getStatus()).to.equal(200);
+    const d = res.getBody().data;
+    expect(d.total_users).to.be.at.least(3);
+    expect(d.initialized_vaults).to.be.at.least(1);
+    expect(d.total_vault_items).to.be.at.least(1);
+  });
+}
+

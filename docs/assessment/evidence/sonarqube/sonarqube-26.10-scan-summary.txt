@@ -1,0 +1,37 @@
+=== SONARQUBE 26.10.0.133078-COMMUNITY SCAN SUMMARY (projectKey=securevault) ===
+
+1. INITIAL SCAN (CE Task: 1460b596-8320-4fe8-b61e-4fbb2c003952, Status: SUCCESS)
+Quality Gate Status: OK
+Measures:
+  bugs = 0
+  code_smells = 1
+  coverage = 79.6
+  duplicated_lines_density = 0.3
+  ncloc = 17354
+  reliability_rating = 1.0
+  security_hotspots = 0
+  security_rating = 5.0
+  sqale_rating = 1.0
+  vulnerabilities = 2
+Open Issues Total: 3
+  [BLOCKER][VULNERABILITY] secrets:S6698 (securevault:backend/src/config/settings.rs:508)
+  [BLOCKER][VULNERABILITY] secrets:S6698 (securevault:backend/src/errors/app_error.rs:149)
+  [MAJOR][CODE_SMELL] typescript:S6850 (securevault:frontend/src/components/ui/card.tsx:30)
+Security Hotspots Total: 0
+
+2. FINAL RE-SCAN POST-REMEDIATION (CE Task: 6baece16-76a9-4988-a11f-f9fd7ca66693, Status: SUCCESS)
+Quality Gate Status: OK
+Measures:
+  bugs = 0
+  code_smells = 0
+  coverage = 79.6
+  duplicated_lines_density = 0.3
+  ncloc = 17362
+  reliability_rating = 1.0
+  security_hotspots = 0
+  security_rating = 1.0
+  sqale_rating = 1.0
+  vulnerabilities = 0
+Open Issues Total: 0
+Security Hotspots Total: 0
+

@@ -1,0 +1,29 @@
+meta {
+  name: 24 Auth CSRF Init for Admin
+  type: http
+  seq: 24
+}
+
+get {
+  url: {{baseUrl}}/api/v1/auth/csrf
+  body: none
+  auth: none
+}
+
+script:post-response {
+  const body = res.getBody();
+  if (body?.data?.csrfToken) {
+    bru.setVar("adminCsrf", body.data.csrfToken);
+  }
+  const raw = res.getHeader("set-cookie");
+  const list = Array.isArray(raw) ? raw : (raw ? [raw] : []);
+  const pairs = list.map((s) => String(s).split(";")[0].trim()).filter(Boolean);
+  bru.setVar("adminCookie", pairs.join("; "));
+}
+
+tests {
+  test("acquires pre-auth CSRF token for Admin", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}
+

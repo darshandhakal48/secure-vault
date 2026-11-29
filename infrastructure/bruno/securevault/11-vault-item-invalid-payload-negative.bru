@@ -1,0 +1,35 @@
+meta {
+  name: 11 Negative Invalid Vault Item Payload (A05 Validation)
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/api/v1/vault/items
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{origin}}
+  Cookie: {{aliceCookie}}
+  X-CSRF-Token: {{aliceCsrf}}
+}
+
+body:json {
+  {
+    "id": "{{$guid}}",
+    "ciphertext": "dG9vc2hvcnQ=",
+    "nonce": "c2hvcnQ=",
+    "schema_version": 99
+  }
+}
+
+tests {
+  test("rejects undersized nonce/ciphertext and unsupported schema_version safely", function () {
+    expect([400, 422]).to.include(res.getStatus());
+    expect(res.getBody().success).to.equal(false);
+    expect(res.getBody().error.code).to.equal("VALIDATION_ERROR");
+  });
+}
+

@@ -1,0 +1,82 @@
+services:
+  app_db:
+    image: ${POSTGRES_IMAGE:?POSTGRES_IMAGE must be set}
+    container_name: securevault_app_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_SUPERUSER:?POSTGRES_SUPERUSER must be set}
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?POSTGRES_SUPERUSER_PASSWORD must be set}
+      APP_DB_USER: ${POSTGRES_USER:?POSTGRES_USER must be set}
+      APP_DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
+      APP_DB_NAME: ${POSTGRES_DB:?POSTGRES_DB must be set}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - securevault_app_db_data:/var/lib/postgresql/data
+      - ./infrastructure/docker/postgres/init-app-role.sh:/docker-entrypoint-initdb.d/01-init-app-role.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${APP_DB_USER}\" -d \"$${APP_DB_NAME}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    networks:
+      - securevault_net
+
+  sonarqube_db:
+    image: ${POSTGRES_IMAGE:?POSTGRES_IMAGE must be set}
+    container_name: securevault_sonarqube_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${SONARQUBE_DB_USER:?SONARQUBE_DB_USER must be set}
+      POSTGRES_PASSWORD: ${SONARQUBE_DB_PASSWORD:?SONARQUBE_DB_PASSWORD must be set}
+      POSTGRES_DB: ${SONARQUBE_DB_NAME:?SONARQUBE_DB_NAME must be set}
+    volumes:
+      - securevault_sonarqube_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+    networks:
+      - securevault_net
+
+  sonarqube:
+    image: ${SONARQUBE_IMAGE:?SONARQUBE_IMAGE must be set}
+    container_name: securevault_sonarqube
+    restart: unless-stopped
+    depends_on:
+      sonarqube_db:
+        condition: service_healthy
+    environment:
+      SONAR_JDBC_URL: jdbc:postgresql://sonarqube_db:5432/${SONARQUBE_DB_NAME:?SONARQUBE_DB_NAME must be set}
+      SONAR_JDBC_USERNAME: ${SONARQUBE_DB_USER:?SONARQUBE_DB_USER must be set}
+      SONAR_JDBC_PASSWORD: ${SONARQUBE_DB_PASSWORD:?SONARQUBE_DB_PASSWORD must be set}
+      SONAR_WEB_JAVAOPTS: -Xmx512m -Xms256m
+      SONAR_CE_JAVAOPTS: -Xmx512m -Xms256m
+      SONAR_SEARCH_JAVAOPTS: -Xmx768m -Xms768m
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    ports:
+      - "127.0.0.1:${SONARQUBE_PORT:-9000}:9000"
+    volumes:
+      - securevault_sonarqube_data:/opt/sonarqube/data
+      - securevault_sonarqube_extensions:/opt/sonarqube/extensions
+      - securevault_sonarqube_logs:/opt/sonarqube/logs
+    networks:
+      - securevault_net
+
+networks:
+  securevault_net:
+    driver: bridge
+
+volumes:
+  securevault_app_db_data:
+  securevault_sonarqube_db_data:
+  securevault_sonarqube_data:
+  securevault_sonarqube_extensions:
+  securevault_sonarqube_logs:
+
